@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manu & Imprita - Wedding Invitation</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        royal: {
+                            gold: '#D4AF37',
+                            darkGold: '#AA7C11',
+                            lightGold: '#F3E5AB',
+                            crimson: '#800020',
+                            maroon: '#4A0010',
+                            cream: '#FFFDF9',
+                            ivory: '#FAF4E8'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                        royal: ['Cinzel', 'serif'],
+                        sans: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF9;
+            color: #333;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #BF953F 0%, #FCF6BA 35%, #B38728 70%, #AA771C 100%);
+        }
+
+        .royal-card {
+            background: rgba(255, 253, 249, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 10px 25px -5px rgba(74, 0, 16, 0.08);
+        }
+
+        #petalCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        @keyframes rotateMandala {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .mandala-rotate {
+            animation: rotateMandala 60s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased text-gray-800">
+
+    <!-- Interactive Opening Cover Overlay ("Tap to Open") -->
+    <div id="welcomeOverlay"
+        class="fixed inset-0 z-50 min-h-[100dvh] bg-royal-maroon flex items-center justify-center p-4 transition-opacity duration-700 overflow-y-auto">
+        <div class="absolute inset-0 opacity-10 bg-repeat pointer-events-none"
+            style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <div
+            class="relative z-10 max-w-md w-full royal-card p-6 sm:p-8 rounded-3xl text-center border-2 border-royal-gold shadow-2xl bg-royal-maroon/95 text-white">
+            <div class="text-royal-gold text-4xl mb-2 font-serif">
+                <i class="fa-solid fa-om"></i>
+            </div>
+            <p class="font-royal text-[10px] tracking-[0.3em] uppercase text-royal-lightGold mb-4">Shubh Vivah
+                Invitation</p>
+
+            <p class="font-serif italic text-sm text-royal-lightGold mb-1">Dear</p>
+            <h2 id="coverGuestName"
+                class="font-royal text-xl sm:text-2xl font-bold tracking-wide uppercase text-royal-gold mb-6">Valued
+                Guest & Family</h2>
+
+            <div
+                class="w-24 h-24 mx-auto mb-6 rounded-full border border-royal-gold/60 flex items-center justify-center bg-royal-maroon/50 shadow-inner">
+                <span class="font-script text-4xl text-royal-gold">M & I</span>
+            </div>
+
+            <p class="font-serif text-xs text-gray-300 mb-6 italic">Cordially invite you to celebrate their wedding
+                union.</p>
+
+            <button onclick="openInvitation()"
+                class="w-full py-3.5 px-6 rounded-full gold-gradient-bg text-royal-maroon font-royal text-xs font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition shadow-lg">
+                Tap to Open Invitation
+            </button>
+        </div>
+    </div>
+
+    <!-- Interactive Falling Petals Canvas -->
+    <canvas id="petalCanvas"></canvas>
+
+    <!-- Audio Player Toggle -->
+    <div class="fixed bottom-5 right-5 z-50">
+        <button id="musicToggle"
+            class="w-12 h-12 sm:w-14 sm:h-14 rounded-full gold-gradient-bg text-royal-maroon flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform duration-300 border-2 border-white focus:outline-none">
+            <i id="musicIcon" class="fas fa-music text-lg sm:text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <nav
+        class="sticky top-0 z-30 bg-royal-maroon/95 backdrop-blur-md text-royal-lightGold border-b border-royal-gold/30 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#hero" class="font-script text-2xl sm:text-3xl font-bold text-royal-gold">M & I</a>
+            <div class="hidden md:flex space-x-6 font-royal text-xs tracking-widest uppercase">
+                <a href="#hero" class="hover:text-royal-gold transition-colors">Home</a>
+                <a href="#story" class="hover:text-royal-gold transition-colors">Our Story</a>
+                <a href="#events" class="hover:text-royal-gold transition-colors">Events</a>
+                <a href="#rsvp" class="hover:text-royal-gold transition-colors">RSVP</a>
+            </div>
+            <a href="#rsvp"
+                class="px-4 py-1.5 rounded-full gold-gradient-bg text-royal-maroon font-royal text-xs font-bold uppercase tracking-wider hover:brightness-110 transition">
+                Attend / RSVP
+            </a>
+        </div>
+    </nav>
+
+    <!-- Personalized Invitation Banner -->
+    <div id="personalizedBanner"
+        class="hidden bg-gradient-to-r from-royal-maroon via-royal-crimson to-royal-maroon text-royal-lightGold text-center py-3 px-4 border-b-2 border-royal-gold shadow-inner">
+        <div class="max-w-4xl mx-auto flex flex-row items-center justify-center space-x-2">
+            <span class="font-script text-xl sm:text-2xl text-royal-gold">Shubh Vivah Invitation for:</span>
+            <span id="guestNameDisplay"
+                class="font-royal text-base sm:text-lg font-bold tracking-wide uppercase text-white">Guest</span>
+        </div>
+    </div>
+
+    <!-- 1. Hero / Cover Section -->
+    <section id="hero"
+        class="relative min-h-[100dvh] flex items-center justify-center bg-cover bg-center text-center px-4 py-14"
+        style="background-image: linear-gradient(rgba(74, 0, 16, 0.75), rgba(74, 0, 16, 0.85)), url('https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&q=80');">
+
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
+            <svg class="w-[320px] h-[320px] sm:w-[600px] sm:h-[600px] text-royal-gold mandala-rotate"
+                viewBox="0 0 100 100" fill="currentColor">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" />
+                <path d="M50 5 L55 25 L75 25 L60 38 L65 60 L50 45 L35 60 L40 38 L25 25 L45 25 Z" fill="none"
+                    stroke="currentColor" stroke-width="0.5" />
+            </svg>
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-white space-y-5 sm:space-y-8">
+            <div class="inline-block text-royal-gold text-4xl sm:text-5xl mb-1 font-serif">
+                <i class="fa-solid fa-om"></i>
+            </div>
+
+            <p class="font-royal text-[10px] sm:text-xs tracking-[0.25em] uppercase text-royal-lightGold">
+                || Shree Ganeshay Namah ||
+            </p>
+
+            <h2 class="font-serif italic text-base sm:text-2xl text-royal-lightGold">
+                Together with their families
+            </h2>
+
+            <div class="space-y-1 sm:space-y-2">
+                <h1 class="font-script text-5xl sm:text-8xl md:text-9xl text-royal-gold drop-shadow-lg leading-tight">
+                    Manu
+                </h1>
+                <p class="font-royal text-lg sm:text-3xl text-royal-lightGold tracking-widest uppercase my-1">&</p>
+                <h1 class="font-script text-5xl sm:text-8xl md:text-9xl text-royal-gold drop-shadow-lg leading-tight">
+                    Imprita
+                </h1>
+            </div>
+
+            <p class="font-serif text-xs sm:text-xl text-gray-200 max-w-xl mx-auto leading-relaxed pt-2">
+                Invite you to celebrate their union of love, happiness, and togetherness.
+            </p>
+
+            <div class="inline-block border-y border-royal-gold/60 py-2 sm:py-3 px-6 sm:px-8 my-4">
+                <p class="font-royal text-xs sm:text-2xl text-royal-lightGold tracking-widest uppercase">
+                    February 11, 2027 • Nadia, West Bengal
+                </p>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="pt-4">
+                <p class="font-royal text-[10px] sm:text-xs uppercase tracking-widest text-royal-gold mb-3">Counting
+                    Down to the Big Day</p>
+                <div class="grid grid-cols-4 gap-2 sm:gap-6 max-w-xs sm:max-w-md mx-auto">
+                    <div class="bg-royal-maroon/80 border border-royal-gold/40 p-2 sm:p-3 rounded-lg backdrop-blur-sm">
+                        <span id="days" class="block font-royal text-xl sm:text-4xl font-bold text-royal-gold">00</span>
+                        <span class="text-[9px] sm:text-xs uppercase tracking-wider text-gray-300">Days</span>
+                    </div>
+                    <div class="bg-royal-maroon/80 border border-royal-gold/40 p-2 sm:p-3 rounded-lg backdrop-blur-sm">
+                        <span id="hours"
+                            class="block font-royal text-xl sm:text-4xl font-bold text-royal-gold">00</span>
+                        <span class="text-[9px] sm:text-xs uppercase tracking-wider text-gray-300">Hours</span>
+                    </div>
+                    <div class="bg-royal-maroon/80 border border-royal-gold/40 p-2 sm:p-3 rounded-lg backdrop-blur-sm">
+                        <span id="minutes"
+                            class="block font-royal text-xl sm:text-4xl font-bold text-royal-gold">00</span>
+                        <span class="text-[9px] sm:text-xs uppercase tracking-wider text-gray-300">Mins</span>
+                    </div>
+                    <div class="bg-royal-maroon/80 border border-royal-gold/40 p-2 sm:p-3 rounded-lg backdrop-blur-sm">
+                        <span id="seconds"
+                            class="block font-royal text-xl sm:text-4xl font-bold text-royal-gold">00</span>
+                        <span class="text-[9px] sm:text-xs uppercase tracking-wider text-gray-300">Secs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <a href="#events"
+                    class="inline-block px-6 py-2.5 sm:px-8 sm:py-3 rounded-full gold-gradient-bg text-royal-maroon font-royal text-xs font-bold uppercase tracking-widest hover:scale-105 transition duration-300 shadow-xl">
+                    View Events
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Decorative Floral Divider -->
+    <div class="text-center py-6 text-royal-gold text-xl sm:text-2xl">
+        <i class="fas fa-leaf mx-2"></i>
+        <i class="fas fa-heart mx-2"></i>
+        <i class="fas fa-leaf mx-2"></i>
+    </div>
+
+    <!-- 2. Couple Story Section -->
+    <section id="story" class="py-12 sm:py-16 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-10 sm:mb-16 space-y-2">
+            <h3 class="font-royal text-xs uppercase tracking-widest text-royal-darkGold">Our Journey</h3>
+            <h2 class="font-script text-4xl sm:text-6xl text-royal-maroon">The Bride & Groom</h2>
+            <div class="w-20 h-0.5 gold-gradient-bg mx-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
+            <!-- Groom Card -->
+            <div class="royal-card p-6 sm:p-8 rounded-2xl text-center relative hover:shadow-xl transition duration-300">
+                <div
+                    class="aspect-square w-36 sm:w-44 mx-auto mb-6 rounded-full overflow-hidden border-4 border-royal-gold p-1 shadow-lg bg-royal-maroon">
+                    <img id="groomImg" src="./images/groom.png" alt="Groom - Manu Gupta"
+                        onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%22100%22 fill=%22%234A0010%22/%3E%3Ctext x=%22100%22 y=%22118%22 text-anchor=%22middle%22 fill=%22%23D4AF37%22 font-family=%22Georgia,serif%22 font-size=%2264%22%3EM%3C/text%3E%3C/svg%3E';"
+                        class="w-full h-full object-cover object-top rounded-full">
+                </div>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-royal-maroon">Manu Gupta</h3>
+                <p class="font-royal text-xs text-royal-darkGold uppercase tracking-widest mb-3">The Groom</p>
+                <p class="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
+                    "From our first conversation to endless late-night discussions about life, Imprita brought warmth
+                    and clarity into my world. I can't wait to begin our forever."
+                </p>
+            </div>
+
+            <!-- Bride Card -->
+            <div class="royal-card p-6 sm:p-8 rounded-2xl text-center relative hover:shadow-xl transition duration-300">
+                <div
+                    class="aspect-square w-36 sm:w-44 mx-auto mb-6 rounded-full overflow-hidden border-4 border-royal-gold p-1 shadow-lg bg-royal-maroon">
+                    <img id="brideImg" src="./images/bride.png" alt="Bride - Imprita Dey"
+                        onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%22100%22 fill=%22%234A0010%22/%3E%3Ctext x=%22100%22 y=%22118%22 text-anchor=%22middle%22 fill=%22%23D4AF37%22 font-family=%22Georgia,serif%22 font-size=%2264%22%3EI%3C/text%3E%3C/svg%3E';"
+                        class="w-full h-full object-cover object-top rounded-full">
+                </div>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-royal-maroon">Imprita Dey</h3>
+                <p class="font-royal text-xs text-royal-darkGold uppercase tracking-widest mb-3">The Bride</p>
+                <p class="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
+                    "Manu is my calm in every storm. His kindness, humor, and support made me realize that home isn't a
+                    place—it's him."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Schedule of Events -->
+    <section id="events" class="py-12 sm:py-16 px-4 bg-royal-ivory/60 border-y border-royal-gold/20">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-10 sm:mb-16 space-y-2">
+                <h3 class="font-royal text-xs uppercase tracking-widest text-royal-darkGold">Wedding Itinerary</h3>
+                <h2 class="font-script text-4xl sm:text-6xl text-royal-maroon">Celebration Events</h2>
+                <div class="w-20 h-0.5 gold-gradient-bg mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                <!-- Haldi -->
+                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-yellow-500">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="font-royal text-[10px] px-2.5 py-1 bg-yellow-100 text-yellow-800 rounded-full font-bold uppercase">Yellow
+                                & Floral</span>
+                            <i class="fas fa-sun text-xl text-yellow-500"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-royal-maroon mb-2">Haldi Ceremony</h3>
+                        <p class="text-gray-600 text-xs sm:text-sm mb-4">A splash of turmeric, laughter, and blessings
+                            to start the auspicious celebrations.</p>
+                        <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
+                            <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Wednesday, Feb 10, 2027</p>
+                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 01:00 PM Onwards</p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Nadia, West Bengal</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button
+                            onclick="addToCalendar('Haldi Ceremony', '2027-02-10T13:00:00', '2027-02-10T15:00:00', 'Nadia, West Bengal')"
+                            class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
+                            Add Calendar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mehendi & Sangeet -->
+                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-emerald-600">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="font-royal text-[10px] px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full font-bold uppercase">Traditional
+                                Ethnic</span>
+                            <i class="fas fa-music text-xl text-emerald-600"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-royal-maroon mb-2">Mehendi & Sangeet</h3>
+                        <p class="text-gray-600 text-xs sm:text-sm mb-4">Henna designs, energetic dance performances,
+                            and an evening full of music.</p>
+                        <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
+                            <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Wednesday, Feb 10, 2027</p>
+                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 06:00 PM Onwards</p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Nadia, West Bengal</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button
+                            onclick="addToCalendar('Mehendi & Sangeet', '2027-02-10T18:00:00', '2027-02-10T23:00:00', 'Nadia, West Bengal')"
+                            class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
+                            Add Calendar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- The Wedding Pheras -->
+                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-crimson">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="font-royal text-[10px] px-2.5 py-1 bg-red-100 text-royal-crimson rounded-full font-bold uppercase">Royal
+                                Ethnic</span>
+                            <i class="fas fa-ring text-xl text-royal-crimson"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-royal-maroon mb-2">The Wedding (Pheras)</h3>
+                        <p class="text-gray-600 text-xs sm:text-sm mb-4">Baraat arrival, varmala, and holy pheras under
+                            the sacred mandap.</p>
+                        <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
+                            <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Thursday, Feb 11, 2027</p>
+                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 05:00 PM (Baraat) / 07:00 PM (Pheras)
+                            </p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Vivekananda Math, Pumlia,
+                                Chakdaha, Nadia</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button
+                            onclick="addToCalendar('Wedding Pheras - Manu and Imprita', '2027-02-11T17:00:00', '2027-02-11T23:30:00', 'Vivekananda Math, Pumlia, Chakdaha, Nadia')"
+                            class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
+                            Add Calendar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grand Reception -->
+                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-gold">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="font-royal text-[10px] px-2.5 py-1 bg-amber-100 text-amber-900 rounded-full font-bold uppercase">Formal
+                                Attire</span>
+                            <i class="fas fa-glass-cheers text-xl text-royal-darkGold"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-royal-maroon mb-2">Grand Reception</h3>
+                        <p class="text-gray-600 text-xs sm:text-sm mb-4">An evening of fine dining, toasts, and
+                            celebrating the newlyweds.</p>
+                        <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
+                            <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Sunday, Feb 14, 2027</p>
+                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 07:00 PM Onwards</p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> DSA Ground, Prayagraj</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button
+                            onclick="addToCalendar('Grand Reception - Manu and Imprita', '2027-02-14T19:00:00', '2027-02-14T23:30:00', 'DSA Ground, Prayagraj')"
+                            class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
+                            Add Calendar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. RSVP Section -->
+    <section id="rsvp" class="py-12 sm:py-16 px-4 max-w-3xl mx-auto">
+        <div class="royal-card p-6 sm:p-10 rounded-2xl border-2 border-royal-gold/40 shadow-xl">
+            <div class="text-center mb-8 space-y-2">
+                <h3 class="font-royal text-xs uppercase tracking-widest text-royal-darkGold">Are You Attending?</h3>
+                <h2 class="font-script text-4xl sm:text-5xl text-royal-maroon">RSVP & Confirm</h2>
+                <p class="text-xs sm:text-sm text-gray-600">Please let us know if you will join us for our special
+                    celebrations.</p>
+                <div class="w-16 h-0.5 gold-gradient-bg mx-auto mt-2"></div>
+            </div>
+
+            <form id="rsvpForm" onsubmit="handleRSVP(event)" class="space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-1">Your Full Name *</label>
+                    <input type="text" id="guestNameInput" required placeholder="e.g. Rahul Sharma"
+                        class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:border-royal-gold text-gray-800">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-1">Number of Guests *</label>
+                        <select id="guestCount"
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:border-royal-gold text-gray-800">
+                            <option value="1">1 Person</option>
+                            <option value="2">2 Persons</option>
+                            <option value="3">3 Persons</option>
+                            <option value="4+">4+ Family</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-1">Attending Events</label>
+                    <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="events" value="Haldi" checked class="accent-royal-maroon">
+                            <span>Haldi</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="events" value="Sangeet" checked class="accent-royal-maroon">
+                            <span>Mehendi & Sangeet</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="events" value="Wedding" checked class="accent-royal-maroon">
+                            <span>Wedding Pheras</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="events" value="Reception" checked class="accent-royal-maroon">
+                            <span>Reception</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-1">Wishes / Note for Couple</label>
+                    <textarea id="rsvpMessage" rows="3" placeholder="Write a sweet message..."
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-royal-gold text-gray-800"></textarea>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 rounded-xl gold-gradient-bg text-royal-maroon font-royal text-xs font-bold uppercase tracking-widest hover:brightness-105 active:scale-95 transition shadow-md">
+                    Send RSVP Confirmation
+                </button>
+            </form>
+
+            <div id="rsvpResponse"
+                class="hidden mt-4 p-4 rounded-lg bg-emerald-100 text-emerald-800 text-center text-xs font-bold border border-emerald-300">
+                <i class="fas fa-check-circle text-lg mb-1 block"></i>
+                Thank you! Your RSVP response has been saved successfully.
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-royal-maroon text-royal-lightGold text-center py-8 px-4 border-t-2 border-royal-gold">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <h3 class="font-script text-3xl text-royal-gold">Manu & Imprita</h3>
+            <p class="font-royal text-[10px] tracking-widest uppercase text-royal-gold/80">#ManuWedsImprita</p>
+        </div>
+    </footer>
+
+    <!-- Audio Player -->
+    <audio id="bgMusic" loop preload="auto">
+        <source
+            src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=indian-flute-112328.mp3"
+            type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 1. Petals Canvas
+        const canvas = document.getElementById('petalCanvas');
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Petal {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 6 + 4;
+                this.speedY = Math.random() * 1.2 + 0.6;
+                this.speedX = Math.random() * 0.8 - 0.4;
+                this.angle = Math.random() * 360;
+                this.spin = Math.random() * 1.5 - 0.75;
+                this.color = ['#D4AF37', '#E6C280', '#800020', '#C41E3A'][Math.floor(Math.random() * 4)];
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.angle += this.spin;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.angle * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size, this.size / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        for (let i = 0; i < (window.innerWidth < 640 ? 20 : 35); i++) {
+            petals.push(new Petal());
+        }
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animatePetals);
+        }
+        animatePetals();
+
+        // 2. Personalized URL Reader & Cover Gate
+        function parseGuestName() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let guest = urlParams.get('guest');
+            if (!guest && window.location.hash.includes('#g=')) {
+                const hashValue = window.location.hash.split('#g=')[1];
+                try { guest = atob(hashValue); } catch (e) { guest = decodeURIComponent(hashValue); }
+            }
+            if (guest) {
+                document.getElementById('personalizedBanner').classList.remove('hidden');
+                document.getElementById('guestNameDisplay').textContent = guest;
+                document.getElementById('guestNameInput').value = guest;
+                document.getElementById('coverGuestName').textContent = guest;
+            }
+        }
+        window.addEventListener('DOMContentLoaded', parseGuestName);
+
+        // 3. Open Welcome Overlay Handler
+        function openInvitation() {
+            const overlay = document.getElementById('welcomeOverlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 700);
+
+            const bgMusic = document.getElementById('bgMusic');
+            bgMusic.play().then(() => {
+                document.getElementById('musicIcon').className = 'fas fa-pause text-lg sm:text-xl';
+                isPlaying = true;
+            }).catch(e => console.log('Audio playback prevented', e));
+        }
+
+        // 4. Countdown Timer (Targeting Feb 11, 2027)
+        const weddingDate = new Date('February 11, 2027 17:00:00').getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = weddingDate - now;
+            if (difference > 0) {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = days < 10 ? '0' + days : days;
+                document.getElementById('hours').textContent = hours < 10 ? '0' + hours : hours;
+                document.getElementById('minutes').textContent = minutes < 10 ? '0' + minutes : minutes;
+                document.getElementById('seconds').textContent = seconds < 10 ? '0' + seconds : seconds;
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 5. Audio Control Toggle
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+        let isPlaying = false;
+
+        musicToggle.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicIcon.className = 'fas fa-music text-lg sm:text-xl';
+            } else {
+                bgMusic.play().catch(e => console.log('Audio playback blocked', e));
+                musicIcon.className = 'fas fa-pause text-lg sm:text-xl';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // 6. Add to Calendar Exporter
+        function addToCalendar(title, startDateStr, endDateStr, location) {
+            const icsData = `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Manu & Imprita Wedding//EN\nBEGIN:VEVENT\nSUMMARY:${title}\nLOCATION:${location}\nDESCRIPTION:Join us for ${title}!\nDTSTART:${startDateStr.replace(/[-:]/g, '')}\nDTEND:${endDateStr.replace(/[-:]/g, '')}\nEND:VEVENT\nEND:VCALENDAR`;
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `${title.replace(/\s+/g, '_')}.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 7. RSVP Storage
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBGO2y6E5zTc-jNoGuIljQsExg9TZPtw-HlqcsyEaKTh4fPBELRqWQxPO4m5N5kxDe8Q/exec';
+
+        async function handleRSVP(e) {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
+            const name = document.getElementById('guestNameInput').value.trim();
+            const count = document.getElementById('guestCount').value;
+            const message = document.getElementById('rsvpMessage').value.trim();
+            const selectedEvents = Array.from(document.querySelectorAll('input[name="events"]:checked'))
+                .map(cb => cb.value);
+
+            const payload = { name, count, events: selectedEvents, message };
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Avoids CORS blocks from GitHub Pages
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                document.getElementById('rsvpForm').reset();
+                const responseDiv = document.getElementById('rsvpResponse');
+                responseDiv.classList.remove('hidden');
+                setTimeout(() => { responseDiv.classList.add('hidden'); }, 6000);
+            } catch (err) {
+                alert('Could not submit RSVP right now. Please try again in a moment.');
+                console.error(err);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+            }
+        }
+
+    </script>
+</body>
+
+</html>

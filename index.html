@@ -103,7 +103,8 @@
             <div class="text-royal-gold text-4xl mb-2 font-serif">
                 <i class="fa-solid fa-om"></i>
             </div>
-            <p class="font-royal text-[10px] tracking-[0.3em] uppercase text-royal-lightGold mb-4">Shubh Vivah
+            <p id="coverInviteTitle"
+                class="font-royal text-[10px] tracking-[0.3em] uppercase text-royal-lightGold mb-4">Shubh Vivah
                 Invitation</p>
 
             <p class="font-serif italic text-sm text-royal-lightGold mb-1">Dear</p>
@@ -116,8 +117,8 @@
                 <span class="font-script text-4xl text-royal-gold">M & I</span>
             </div>
 
-            <p class="font-serif text-xs text-gray-300 mb-6 italic">Cordially invite you to celebrate their wedding
-                union.</p>
+            <p class="font-serif text-xs text-gray-300 mb-6 italic">Cordially invite you to their grand wedding
+                reception.</p>
 
             <button onclick="openInvitation()"
                 class="w-full py-3.5 px-6 rounded-full gold-gradient-bg text-royal-maroon font-royal text-xs font-bold uppercase tracking-widest hover:scale-105 active:scale-95 transition shadow-lg">
@@ -159,7 +160,8 @@
     <div id="personalizedBanner"
         class="hidden bg-gradient-to-r from-royal-maroon via-royal-crimson to-royal-maroon text-royal-lightGold text-center py-3 px-4 border-b-2 border-royal-gold shadow-inner">
         <div class="max-w-4xl mx-auto flex flex-row items-center justify-center space-x-2">
-            <span class="font-script text-xl sm:text-2xl text-royal-gold">Shubh Vivah Invitation for:</span>
+            <span id="bannerInviteTitle" class="font-script text-xl sm:text-2xl text-royal-gold">Shubh Vivah Invitation
+                for:</span>
             <span id="guestNameDisplay"
                 class="font-royal text-base sm:text-lg font-bold tracking-wide uppercase text-white">Guest</span>
         </div>
@@ -601,15 +603,18 @@
             });
 
             const heroDateLine = document.getElementById('heroDateLine');
+            const coverInviteTitle = document.getElementById('coverInviteTitle');
+            const bannerInviteTitle = document.getElementById('bannerInviteTitle');
+
             if (mode === 'reception') {
-                if (heroDateLine) {
-                    heroDateLine.textContent = 'February 14, 2027 • DSA Ground, Prayagraj';
-                }
+                if (heroDateLine) heroDateLine.textContent = 'February 14, 2027 • DSA Ground, Prayagraj';
+                if (coverInviteTitle) coverInviteTitle.textContent = 'Wedding Reception Invitation';
+                if (bannerInviteTitle) bannerInviteTitle.textContent = 'Reception Invitation for:';
                 targetEventDate = EVENT_TIMESTAMPS.reception;
             } else {
-                if (heroDateLine) {
-                    heroDateLine.textContent = 'February 11, 2027 • Nadia, West Bengal';
-                }
+                if (heroDateLine) heroDateLine.textContent = 'February 11, 2027 • Nadia, West Bengal';
+                if (coverInviteTitle) coverInviteTitle.textContent = 'Shubh Vivah Invitation';
+                if (bannerInviteTitle) bannerInviteTitle.textContent = 'Shubh Vivah Invitation for:';
                 targetEventDate = EVENT_TIMESTAMPS.all;
             }
 

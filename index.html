@@ -207,9 +207,11 @@
             </p>
 
             <div class="inline-block border-y border-royal-gold/60 py-2 sm:py-3 px-6 sm:px-8 my-4">
-                <p class="font-royal text-xs sm:text-2xl text-royal-lightGold tracking-widest uppercase">
+                <p id="heroDateLine"
+                    class="font-royal text-xs sm:text-2xl text-royal-lightGold tracking-widest uppercase">
                     February 11, 2027 • Nadia, West Bengal
                 </p>
+
             </div>
 
             <!-- Countdown Timer -->
@@ -309,7 +311,8 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                 <!-- Haldi -->
-                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-yellow-500">
+                <div data-invite="wedding"
+                    class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-yellow-500">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span
@@ -336,7 +339,8 @@
                 </div>
 
                 <!-- Mehendi & Sangeet -->
-                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-emerald-600">
+                <div data-invite="wedding"
+                    class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-emerald-600">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span
@@ -363,7 +367,8 @@
                 </div>
 
                 <!-- The Wedding Pheras -->
-                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-crimson">
+                <div data-invite="wedding"
+                    class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-crimson">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span
@@ -392,7 +397,8 @@
                 </div>
 
                 <!-- Grand Reception -->
-                <div class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-gold">
+                <div data-invite="reception"
+                    class="royal-card rounded-2xl p-6 flex flex-col justify-between border-l-4 border-l-royal-gold">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span
@@ -455,19 +461,19 @@
                 <div>
                     <label class="block text-gray-700 font-bold mb-1">Attending Events</label>
                     <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
-                        <label class="flex items-center space-x-2">
+                        <label data-invite="wedding" class="flex items-center space-x-2">
                             <input type="checkbox" name="events" value="Haldi" checked class="accent-royal-maroon">
                             <span>Haldi</span>
                         </label>
-                        <label class="flex items-center space-x-2">
+                        <label data-invite="wedding" class="flex items-center space-x-2">
                             <input type="checkbox" name="events" value="Sangeet" checked class="accent-royal-maroon">
                             <span>Mehendi & Sangeet</span>
                         </label>
-                        <label class="flex items-center space-x-2">
+                        <label data-invite="wedding" class="flex items-center space-x-2">
                             <input type="checkbox" name="events" value="Wedding" checked class="accent-royal-maroon">
                             <span>Wedding Pheras</span>
                         </label>
-                        <label class="flex items-center space-x-2">
+                        <label data-invite="wedding" class="flex items-center space-x-2">
                             <input type="checkbox" name="events" value="Reception" checked class="accent-royal-maroon">
                             <span>Reception</span>
                         </label>
@@ -563,7 +569,53 @@
         }
         animatePetals();
 
-        // 2. Personalized URL Reader & Cover Gate
+        // 2. Personalized URL Reader, Invite Mode & Dynamic Countdown Target
+        let currentInviteMode = 'all';
+        let targetEventDate = new Date('February 11, 2027 17:00:00').getTime();
+
+        function getInviteMode() {
+            const params = new URLSearchParams(window.location.search);
+            const mode = (params.get('invite') || 'all').toLowerCase();
+            return mode === 'reception' ? 'reception' : 'all';
+        }
+
+        function applyInviteMode(mode) {
+            currentInviteMode = mode;
+
+            // 1. Show/hide event cards
+            document.querySelectorAll('#events [data-invite]').forEach(card => {
+                const cardType = card.getAttribute('data-invite');
+                const show = mode === 'all' || cardType === 'reception';
+                card.classList.toggle('hidden', !show);
+            });
+
+            // 2. Show/hide RSVP checkboxes & uncheck hidden ones
+            document.querySelectorAll('#rsvp [data-invite]').forEach(label => {
+                const itemType = label.getAttribute('data-invite');
+                const show = mode === 'all' || itemType === 'reception';
+                label.classList.toggle('hidden', !show);
+                const checkbox = label.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = show;
+            });
+
+            // 3. Update hero date/location & countdown timer target
+            const heroDateLine = document.getElementById('heroDateLine');
+            if (mode === 'reception') {
+                if (heroDateLine) {
+                    heroDateLine.textContent = 'February 14, 2027 • DSA Ground, Prayagraj';
+                }
+                targetEventDate = new Date('February 14, 2027 19:00:00').getTime();
+            } else {
+                if (heroDateLine) {
+                    heroDateLine.textContent = 'February 11, 2027 • Nadia, West Bengal';
+                }
+                targetEventDate = new Date('February 11, 2027 17:00:00').getTime();
+            }
+
+            updateCountdown();
+        }
+
+
         function parseGuestName() {
             const urlParams = new URLSearchParams(window.location.search);
             let guest = urlParams.get('guest');
@@ -577,8 +629,33 @@
                 document.getElementById('guestNameInput').value = guest;
                 document.getElementById('coverGuestName').textContent = guest;
             }
+            applyInviteMode(getInviteMode());
         }
         window.addEventListener('DOMContentLoaded', parseGuestName);
+
+        // 4. Countdown Timer (reads targetEventDate dynamically)
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetEventDate - now;
+
+            if (difference > 0) {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = days < 10 ? '0' + days : days;
+                document.getElementById('hours').textContent = hours < 10 ? '0' + hours : hours;
+                document.getElementById('minutes').textContent = minutes < 10 ? '0' + minutes : minutes;
+                document.getElementById('seconds').textContent = seconds < 10 ? '0' + seconds : seconds;
+            } else {
+                ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
+                    document.getElementById(id).textContent = '00';
+                });
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
 
         // 3. Open Welcome Overlay Handler
         function openInvitation() {
@@ -661,7 +738,7 @@
             const selectedEvents = Array.from(document.querySelectorAll('input[name="events"]:checked'))
                 .map(cb => cb.value);
 
-            const payload = { name, count, events: selectedEvents, message };
+            const payload = { name, count, events: selectedEvents, message, inviteType: currentInviteMode };
 
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {

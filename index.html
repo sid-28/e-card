@@ -131,7 +131,7 @@
 
     <!-- Audio Player Toggle -->
     <div class="fixed bottom-5 right-5 z-50">
-        <button id="musicToggle"
+        <button id="musicToggle" type="button" aria-label="Toggle background music"
             class="w-12 h-12 sm:w-14 sm:h-14 rounded-full gold-gradient-bg text-royal-maroon flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform duration-300 border-2 border-white focus:outline-none">
             <i id="musicIcon" class="fas fa-music text-lg sm:text-xl"></i>
         </button>
@@ -211,7 +211,6 @@
                     class="font-royal text-xs sm:text-2xl text-royal-lightGold tracking-widest uppercase">
                     February 11, 2027 • Nadia, West Bengal
                 </p>
-
             </div>
 
             <!-- Countdown Timer -->
@@ -473,7 +472,7 @@
                             <input type="checkbox" name="events" value="Wedding" checked class="accent-royal-maroon">
                             <span>Wedding Pheras</span>
                         </label>
-                        <label data-invite="wedding" class="flex items-center space-x-2">
+                        <label data-invite="reception" class="flex items-center space-x-2">
                             <input type="checkbox" name="events" value="Reception" checked class="accent-royal-maroon">
                             <span>Reception</span>
                         </label>
@@ -519,7 +518,7 @@
         // 1. Petals Canvas
         const canvas = document.getElementById('petalCanvas');
         const ctx = canvas.getContext('2d');
-        let petals = [];
+        const petals = [];
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -569,9 +568,14 @@
         }
         animatePetals();
 
-        // 2. Personalized URL Reader, Invite Mode & Dynamic Countdown Target
+        // 2. Invite Mode & Dynamic Countdown Target (IST +05:30)
+        const EVENT_TIMESTAMPS = {
+            all: new Date('2027-02-11T17:00:00+05:30').getTime(),
+            reception: new Date('2027-02-14T19:00:00+05:30').getTime()
+        };
+
         let currentInviteMode = 'all';
-        let targetEventDate = new Date('February 11, 2027 17:00:00').getTime();
+        let targetEventDate = EVENT_TIMESTAMPS.all;
 
         function getInviteMode() {
             const params = new URLSearchParams(window.location.search);
@@ -582,14 +586,12 @@
         function applyInviteMode(mode) {
             currentInviteMode = mode;
 
-            // 1. Show/hide event cards
             document.querySelectorAll('#events [data-invite]').forEach(card => {
                 const cardType = card.getAttribute('data-invite');
                 const show = mode === 'all' || cardType === 'reception';
                 card.classList.toggle('hidden', !show);
             });
 
-            // 2. Show/hide RSVP checkboxes & uncheck hidden ones
             document.querySelectorAll('#rsvp [data-invite]').forEach(label => {
                 const itemType = label.getAttribute('data-invite');
                 const show = mode === 'all' || itemType === 'reception';
@@ -598,24 +600,43 @@
                 if (checkbox) checkbox.checked = show;
             });
 
-            // 3. Update hero date/location & countdown timer target
             const heroDateLine = document.getElementById('heroDateLine');
             if (mode === 'reception') {
                 if (heroDateLine) {
                     heroDateLine.textContent = 'February 14, 2027 • DSA Ground, Prayagraj';
                 }
-                targetEventDate = new Date('February 14, 2027 19:00:00').getTime();
+                targetEventDate = EVENT_TIMESTAMPS.reception;
             } else {
                 if (heroDateLine) {
                     heroDateLine.textContent = 'February 11, 2027 • Nadia, West Bengal';
                 }
-                targetEventDate = new Date('February 11, 2027 17:00:00').getTime();
+                targetEventDate = EVENT_TIMESTAMPS.all;
             }
 
             updateCountdown();
         }
 
+        // 3. Countdown Timer (single definition)
+        function updateCountdown() {
+            const difference = targetEventDate - Date.now();
+            const pad = n => String(Math.max(0, n)).padStart(2, '0');
 
+            const values = difference > 0
+                ? [
+                    Math.floor(difference / 86400000),
+                    Math.floor((difference % 86400000) / 3600000),
+                    Math.floor((difference % 3600000) / 60000),
+                    Math.floor((difference % 60000) / 1000)
+                ]
+                : [0, 0, 0, 0];
+
+            ['days', 'hours', 'minutes', 'seconds'].forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = pad(values[idx]);
+            });
+        }
+
+        // 4. Personalized URL Reader
         function parseGuestName() {
             const urlParams = new URLSearchParams(window.location.search);
             let guest = urlParams.get('guest');
@@ -632,82 +653,55 @@
             applyInviteMode(getInviteMode());
         }
         window.addEventListener('DOMContentLoaded', parseGuestName);
-
-        // 4. Countdown Timer (reads targetEventDate dynamically)
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const difference = targetEventDate - now;
-
-            if (difference > 0) {
-                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-                document.getElementById('days').textContent = days < 10 ? '0' + days : days;
-                document.getElementById('hours').textContent = hours < 10 ? '0' + hours : hours;
-                document.getElementById('minutes').textContent = minutes < 10 ? '0' + minutes : minutes;
-                document.getElementById('seconds').textContent = seconds < 10 ? '0' + seconds : seconds;
-            } else {
-                ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
-                    document.getElementById(id).textContent = '00';
-                });
-            }
-        }
         setInterval(updateCountdown, 1000);
-        updateCountdown();
 
-        // 3. Open Welcome Overlay Handler
-        function openInvitation() {
-            const overlay = document.getElementById('welcomeOverlay');
-            overlay.style.opacity = '0';
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 700);
-
-            const bgMusic = document.getElementById('bgMusic');
-            bgMusic.play().then(() => {
-                document.getElementById('musicIcon').className = 'fas fa-pause text-lg sm:text-xl';
-                isPlaying = true;
-            }).catch(e => console.log('Audio playback prevented', e));
-        }
-
-        // 4. Countdown Timer (Targeting Feb 11, 2027)
-        const weddingDate = new Date('February 11, 2027 17:00:00').getTime();
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const difference = weddingDate - now;
-            if (difference > 0) {
-                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-                document.getElementById('days').textContent = days < 10 ? '0' + days : days;
-                document.getElementById('hours').textContent = hours < 10 ? '0' + hours : hours;
-                document.getElementById('minutes').textContent = minutes < 10 ? '0' + minutes : minutes;
-                document.getElementById('seconds').textContent = seconds < 10 ? '0' + seconds : seconds;
-            }
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
-
-        // 5. Audio Control Toggle
+        // 5. Audio Control & Overlay Gate (single bgMusic reference)
         const bgMusic = document.getElementById('bgMusic');
         const musicToggle = document.getElementById('musicToggle');
         const musicIcon = document.getElementById('musicIcon');
-        let isPlaying = false;
 
-        musicToggle.addEventListener('click', () => {
-            if (isPlaying) {
-                bgMusic.pause();
-                musicIcon.className = 'fas fa-music text-lg sm:text-xl';
-            } else {
-                bgMusic.play().catch(e => console.log('Audio playback blocked', e));
-                musicIcon.className = 'fas fa-pause text-lg sm:text-xl';
+        function syncMusicIcon() {
+            if (!bgMusic || !musicIcon) return;
+            const playing = !bgMusic.paused && !bgMusic.muted;
+            musicIcon.className = playing
+                ? 'fas fa-pause text-lg sm:text-xl'
+                : 'fas fa-music text-lg sm:text-xl';
+        }
+
+        async function openInvitation() {
+            const overlay = document.getElementById('welcomeOverlay');
+            if (overlay) {
+                overlay.style.opacity = '0';
+                setTimeout(() => { overlay.style.display = 'none'; }, 700);
             }
-            isPlaying = !isPlaying;
-        });
+            if (bgMusic) {
+                try {
+                    bgMusic.muted = false;
+                    await bgMusic.play();
+                } catch (e) {
+                    console.log('Audio playback prevented', e);
+                }
+                syncMusicIcon();
+            }
+        }
+
+        if (musicToggle && bgMusic) {
+            musicToggle.addEventListener('click', async () => {
+                if (bgMusic.paused) {
+                    try {
+                        bgMusic.muted = false;
+                        await bgMusic.play();
+                    } catch (e) {
+                        console.log('Audio playback blocked', e);
+                    }
+                } else {
+                    bgMusic.pause();
+                }
+                syncMusicIcon();
+            });
+            bgMusic.addEventListener('play', syncMusicIcon);
+            bgMusic.addEventListener('pause', syncMusicIcon);
+        }
 
         // 6. Add to Calendar Exporter
         function addToCalendar(title, startDateStr, endDateStr, location) {
@@ -743,7 +737,7 @@
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors', // Avoids CORS blocks from GitHub Pages
+                    mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -760,7 +754,6 @@
                 submitBtn.textContent = originalBtnText;
             }
         }
-
     </script>
 </body>
 

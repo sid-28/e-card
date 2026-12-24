@@ -113,8 +113,9 @@
                 Guest & Family</h2>
 
             <div
-                class="w-24 h-24 mx-auto mb-6 rounded-full border border-royal-gold/60 flex items-center justify-center bg-royal-maroon/50 shadow-inner">
-                <span class="font-script text-4xl text-royal-gold">M & I</span>
+                class="w-28 h-28 mx-auto mb-6 rounded-full border border-royal-gold/60 flex items-center justify-center bg-royal-maroon/50 shadow-inner px-2">
+                <span class="font-script text-3xl sm:text-4xl text-royal-gold whitespace-nowrap leading-none">M &amp;
+                    I</span>
             </div>
 
             <p class="font-serif text-xs text-gray-300 mb-6 italic">Cordially invite you to their grand wedding
@@ -211,7 +212,7 @@
             <div class="inline-block border-y border-royal-gold/60 py-2 sm:py-3 px-6 sm:px-8 my-4">
                 <p id="heroDateLine"
                     class="font-royal text-xs sm:text-2xl text-royal-lightGold tracking-widest uppercase">
-                    February 11, 2027 • Nadia, West Bengal
+                    February 11, 2027 • Chakdaha, Nadia, West Bengal
                 </p>
             </div>
 
@@ -264,6 +265,9 @@
             <h3 class="font-royal text-xs uppercase tracking-widest text-royal-darkGold">Our Journey</h3>
             <h2 class="font-script text-4xl sm:text-6xl text-royal-maroon">The Bride & Groom</h2>
             <div class="w-20 h-0.5 gold-gradient-bg mx-auto"></div>
+            <p class="font-serif italic text-xs sm:text-base text-gray-600 max-w-xl mx-auto pt-3">
+                "A little Bengali drama meets a little UP swag. And somehow, it's a perfect match!"
+            </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
@@ -278,8 +282,7 @@
                 <h3 class="font-serif text-2xl sm:text-3xl font-bold text-royal-maroon">Manu Gupta</h3>
                 <p class="font-royal text-xs text-royal-darkGold uppercase tracking-widest mb-3">The Groom</p>
                 <p class="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
-                    "From our first conversation to endless late-night discussions about life, Imprita brought warmth
-                    and clarity into my world. I can't wait to begin our forever."
+                    "I may have found my soulmate, but I'm still trying to figure out how to win an argument!"
                 </p>
             </div>
 
@@ -294,8 +297,8 @@
                 <h3 class="font-serif text-2xl sm:text-3xl font-bold text-royal-maroon">Imprita Dey</h3>
                 <p class="font-royal text-xs text-royal-darkGold uppercase tracking-widest mb-3">The Bride</p>
                 <p class="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
-                    "Manu is my calm in every storm. His kindness, humor, and support made me realize that home isn't a
-                    place—it's him."
+                    "I bring the opinions, the overthinking and the occasional unnecessary drama. He brings himself.
+                    Good enough!"
                 </p>
             </div>
         </div>
@@ -326,13 +329,14 @@
                             to start the auspicious celebrations.</p>
                         <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
                             <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Wednesday, Feb 10, 2027</p>
-                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 01:00 PM Onwards</p>
-                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Nadia, West Bengal</p>
+                            <p><i class="far fa-clock w-5 text-royal-gold"></i> 03:00 PM Onwards</p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Vivekananda Math, Pumlia,
+                                Chakdaha Nadia, West Bengal</p>
                         </div>
                     </div>
                     <div class="flex gap-2">
                         <button
-                            onclick="addToCalendar('Haldi Ceremony', '2027-02-10T13:00:00', '2027-02-10T15:00:00', 'Nadia, West Bengal')"
+                            onclick="addToCalendar('Haldi Ceremony', '2027-02-10T13:00:00', '2027-02-10T15:00:00', 'Vivekananda Math, Pumlia, Chakdaha Nadia, West Bengal')"
                             class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
                             Add Calendar
                         </button>
@@ -355,12 +359,13 @@
                         <div class="space-y-1.5 text-xs sm:text-sm text-gray-700 mb-6">
                             <p><i class="far fa-calendar-alt w-5 text-royal-gold"></i> Wednesday, Feb 10, 2027</p>
                             <p><i class="far fa-clock w-5 text-royal-gold"></i> 06:00 PM Onwards</p>
-                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Nadia, West Bengal</p>
+                            <p><i class="fas fa-map-marker-alt w-5 text-royal-gold"></i> Vivekananda Math, Pumlia,
+                                Chakdaha Nadia, West Bengal</p>
                         </div>
                     </div>
                     <div class="flex gap-2">
                         <button
-                            onclick="addToCalendar('Mehendi & Sangeet', '2027-02-10T18:00:00', '2027-02-10T23:00:00', 'Nadia, West Bengal')"
+                            onclick="addToCalendar('Mehendi & Sangeet', '2027-02-10T18:00:00', '2027-02-10T23:00:00', 'Vivekananda Math, Pumlia, Chakdaha Nadia, West Bengal')"
                             class="flex-1 py-2 rounded-lg bg-royal-maroon text-royal-lightGold text-[11px] font-royal uppercase tracking-wider">
                             Add Calendar
                         </button>
@@ -612,7 +617,7 @@
                 if (bannerInviteTitle) bannerInviteTitle.textContent = 'Reception Invitation for:';
                 targetEventDate = EVENT_TIMESTAMPS.reception;
             } else {
-                if (heroDateLine) heroDateLine.textContent = 'February 11, 2027 • Nadia, West Bengal';
+                if (heroDateLine) heroDateLine.textContent = 'February 11, 2027 • Vivekananda Math, Pumlia, Chakdaha Nadia, West Bengal';
                 if (coverInviteTitle) coverInviteTitle.textContent = 'Shubh Vivah Invitation';
                 if (bannerInviteTitle) bannerInviteTitle.textContent = 'Shubh Vivah Invitation for:';
                 targetEventDate = EVENT_TIMESTAMPS.all;
